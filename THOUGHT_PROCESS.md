@@ -9,14 +9,14 @@ headlines, mono type for serial numbers and prices, and three loud colours (sign
 yellow, cobalt) used as flat blocks. Every product carries a serial number (`DB-0417`), discounts are
 stickers stuck on at an angle, and the delivery meter is a hazard-stripe bar.
 
-Product photos are free Unsplash images of real objects (a turbine, a ship's wheel, an alarm clock,
-a leather glove) standing in for the fictional products. I picked shots on clean, empty backgrounds
-so they read as product photography, and set them with `mix-blend-mode: multiply` on a tile washed
-with each product's accent colour, so the white background melts into the tile and there is no
-visible box around the object. I first drew the products as SVG illustrations, then tried a
-greyscale duotone treatment on busier photos; both looked more generated than real, so the shop now
-uses plain product shots. The photos are bundled in the repo rather than hotlinked, so a CDN hiccup
-cannot break the page.
+Product photos are free Unsplash images of real spaceflight hardware: a rocket nozzle, an Apollo
+command module, an astronaut's gold visor, a satellite over Earth, a space-shuttle tile wall. They are
+stand-ins for the fictional products, so some are close in spirit rather than literal. Early versions
+used my own SVG illustrations, then everyday objects on white backgrounds (an alarm clock for the
+cockpit clock); both broke the fiction, so the shop now uses photos that look like they came out of a
+space museum. Photos sit on a tile washed with the product's accent colour and use `multiply`, which
+keeps the dark ones deep black and lets the light ones pick up the tint. They are bundled in the repo
+rather than hotlinked, so a CDN hiccup cannot break the page.
 
 Type: Big Shoulders Display (headlines), DM Mono (data), Instrument Sans (body).
 

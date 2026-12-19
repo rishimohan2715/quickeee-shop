@@ -105,24 +105,24 @@ respected.
 ## Photo credits
 
 Product photos are from [Unsplash](https://unsplash.com) and used under the Unsplash License,
-cropped square, in natural colour on a tile tinted with each product's accent. Source images
+cropped square. Source images
 (`https://images.unsplash.com/photo-<id>`):
 
 | Product                  | Photo id                          |
 | ------------------------ | --------------------------------- |
-| K-9 Thruster Bell        | 1637946902191-57cf1fe3c056       |
-| Cracked Solar Wing       | 1621495995068-18144056a287       |
-| Porthole Hatch No. 7     | 1735802247361-b5902cf33049       |
-| Flight-Worn Helmet Shell | 1748077472389-017a7766cc9f       |
-| Gold Visor Lens          | 1689666418910-1f43a80b943b       |
-| Pressure Gloves          | 1673294861057-4584f92b91d2        |
+| K-9 Thruster Bell        | 1777886817803-b8a5afbddc6a       |
+| Cracked Solar Wing       | 1708738793054-32b71e3fc822       |
+| Porthole Hatch No. 7     | 1791106701659-31694bd31955       |
+| Flight-Worn Helmet Shell | 1669287731461-bd8ce3126710       |
+| Gold Visor Lens          | 1710267224216-8eced3320dac       |
+| Pressure Gloves          | 1758656476392-b671be122529       |
 | Mission Patch Pack       | 1577595227458-da04364a61de       |
-| Oxygen Tank Lamp         | 1507473885765-e6ed057f782c        |
-| Cockpit Clock            | 1541480601022-2308c0f02487       |
-| Heat-Shield Coasters     | 1780241626535-9787b7b1a842        |
-| Re-entry Capsule Mug     | 1680818080459-1b9ad0e9cd78       |
-| Zero-G Torque Wrench     | 1611288870280-4a322b8ec7ec       |
-| EVA Tether Line          | 1615486172027-23610c38d3a8        |
-| Micrometeorite Dust Vial | 1786311127561-cd8b4c9d0671       |
+| Oxygen Tank Lamp         | 1789370710537-344039164de3       |
+| Cockpit Clock            | 1789273496179-55467a9f1fab       |
+| Heat-Shield Coasters     | 1596827414894-911f1265e391       |
+| Re-entry Capsule Mug     | 1786294113313-8b68a7ab65ac       |
+| Zero-G Torque Wrench     | 1712512161479-3d78afd4d2ce       |
+| EVA Tether Line          | 1614727187346-ec3a009092b0       |
+| Micrometeorite Dust Vial | 1778750743133-fbfd20903a5f       |
 
-The photos show everyday objects standing in for the fictional products.
+They are real spaceflight and astronaut photos (museum pieces, suits, satellites, an Apollo capsule) standing in for the fictional products, so a few are close matches in spirit rather than literal.
