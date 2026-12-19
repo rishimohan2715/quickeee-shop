@@ -14,10 +14,8 @@ export interface Product {
   variants: string[]
   /** Public path to the product photo (Unsplash, see README credits). */
   image: string
-  /** Tile colour the photo is printed onto. */
+  /** Accent colour; tints the photo tile. */
   tone: string
-  /** Dark-background photos use `screen` so the tile colour shows through; light ones use `multiply`. */
-  blend: 'multiply' | 'screen'
   blurb: string
 }
 

@@ -1,5 +1,6 @@
 import { discountPercent, formatINR } from '../lib/money'
 import type { Product } from '../types'
+import { toneStyle } from '../lib/tone'
 import { ProductImage } from './ProductImage'
 
 interface Props {
@@ -13,7 +14,7 @@ export function ProductCard({ product, saved, onToggleSaved, onAdd }: Props) {
   const off = discountPercent(product.price, product.mrp)
   return (
     <article className="card">
-      <div className="card__media" style={{ background: product.tone }}>
+      <div className="card__media" style={toneStyle(product.tone)}>
         <span className="card__serial">{product.serial}</span>
         <button
           type="button"
@@ -32,7 +33,7 @@ export function ProductCard({ product, saved, onToggleSaved, onAdd }: Props) {
             />
           </svg>
         </button>
-        <ProductImage src={product.image} blend={product.blend} />
+        <ProductImage src={product.image} />
         {off > 0 && <span className="sticker">{off}% off</span>}
         <p className="card__blurb">{product.blurb}</p>
       </div>

@@ -2,6 +2,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { PRODUCTS_BY_ID } from '../data/products'
 import { formatDateTime, formatDeliveryDate } from '../lib/dates'
 import { formatINR } from '../lib/money'
+import { toneStyle } from '../lib/tone'
 import { ProductImage } from '../components/ProductImage'
 import { useShop } from '../store/ShopContext'
 import type { Order } from '../types'
@@ -97,8 +98,8 @@ export function SuccessPage() {
               return (
                 <li key={`${i.productId}-${i.variant}`}>
                   {p && (
-                    <span className="receipt__art" style={{ background: p.tone }}>
-                      <ProductImage src={p.image} blend={p.blend} />
+                    <span className="receipt__art" style={toneStyle(p.tone)}>
+                      <ProductImage src={p.image} />
                     </span>
                   )}
                   <span className="receipt__name">

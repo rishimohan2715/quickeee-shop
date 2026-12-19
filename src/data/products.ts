@@ -20,7 +20,6 @@ export const PRODUCTS: Product[] = [
     variants: ['Scorched', 'Polished', 'Raw'],
     image: '/products/thruster.jpg',
     tone: ORANGE,
-    blend: 'screen',
     blurb: 'Nozzle from a retired lander. Heat-blued at the lip, 14 kg of conversation starter.',
   },
   {
@@ -35,7 +34,6 @@ export const PRODUCTS: Product[] = [
     variants: ['Cracked', 'Patched'],
     image: '/products/panel.jpg',
     tone: BLUE,
-    blend: 'multiply',
     blurb: 'Two cells still make current. The rest make a very good wall piece.',
   },
   {
@@ -50,7 +48,6 @@ export const PRODUCTS: Product[] = [
     variants: ['30 cm', '45 cm'],
     image: '/products/hatch.jpg',
     tone: YELLOW,
-    blend: 'multiply',
     blurb: 'Dogged-down hatch with its original wheel. Seals nothing now, opens everything up.',
   },
   {
@@ -65,7 +62,6 @@ export const PRODUCTS: Product[] = [
     variants: ['S', 'M', 'L'],
     image: '/products/helmet.jpg',
     tone: SAND,
-    blend: 'multiply',
     blurb: 'Shell only, visor not included. Scuffs are from training, not from space. Probably.',
   },
   {
@@ -80,7 +76,6 @@ export const PRODUCTS: Product[] = [
     variants: ['Gold', 'Amber', 'Smoke'],
     image: '/products/visor.jpg',
     tone: YELLOW,
-    blend: 'multiply',
     blurb: 'Vapour-coated lens that makes any room look like noon on the lunar side.',
   },
   {
@@ -95,7 +90,6 @@ export const PRODUCTS: Product[] = [
     variants: ['S', 'M', 'L', 'XL'],
     image: '/products/gloves.jpg',
     tone: ORANGE,
-    blend: 'multiply',
     blurb: 'Ring-lock cuffs, stitched palms. Great for gardening and moderately bad for fine motor skills.',
   },
   {
@@ -110,7 +104,6 @@ export const PRODUCTS: Product[] = [
     variants: ['Mission A', 'Mission B', 'Mission C'],
     image: '/products/patches.jpg',
     tone: ICE,
-    blend: 'multiply',
     blurb: 'Five embroidered patches from missions that mostly went fine.',
   },
   {
@@ -125,7 +118,6 @@ export const PRODUCTS: Product[] = [
     variants: ['Warm', 'Cool'],
     image: '/products/lamp.jpg',
     tone: ICE,
-    blend: 'multiply',
     blurb: 'A scrubbed O2 bottle with a bulb where the valve was. Hums faintly. Do not breathe from it.',
   },
   {
@@ -140,7 +132,6 @@ export const PRODUCTS: Product[] = [
     variants: ['Black', 'Orange'],
     image: '/products/clock.jpg',
     tone: SAND,
-    blend: 'multiply',
     blurb: 'Counts a 24-hour day, which is a nice break from being told what time it is on Earth.',
   },
   {
@@ -155,7 +146,6 @@ export const PRODUCTS: Product[] = [
     variants: ['2', '4'],
     image: '/products/coasters.jpg',
     tone: ORANGE,
-    blend: 'multiply',
     blurb: 'Offcuts of ablative tile. They survived re-entry, your mug of tea will be fine.',
   },
   {
@@ -170,7 +160,6 @@ export const PRODUCTS: Product[] = [
     variants: ['Ash', 'Ember'],
     image: '/products/mug.jpg',
     tone: BLUE,
-    blend: 'screen',
     blurb: 'Glazed to look scorched. Holds 350 ml and a modest amount of mission control energy.',
   },
   {
@@ -185,7 +174,6 @@ export const PRODUCTS: Product[] = [
     variants: ['10 mm', '14 mm', '19 mm'],
     image: '/products/wrench.jpg',
     tone: YELLOW,
-    blend: 'multiply',
     blurb: 'Ratchet that never loses its grip, or its tether. Pays for itself the first time you drop it.',
   },
   {
@@ -200,7 +188,6 @@ export const PRODUCTS: Product[] = [
     variants: ['5 m', '10 m'],
     image: '/products/tether.jpg',
     tone: SAND,
-    blend: 'multiply',
     blurb: 'Braided, load-rated, and still has the carabiner. Good for cables, bad for second thoughts.',
   },
   {
@@ -215,7 +202,6 @@ export const PRODUCTS: Product[] = [
     variants: ['A', 'B'],
     image: '/products/vial.jpg',
     tone: ICE,
-    blend: 'multiply',
     blurb: 'Roughly a pinch of cosmic grit, sealed in glass. The cheapest way to own a piece of the sky.',
   },
 ]
