@@ -71,11 +71,15 @@ function mergeLines(lines: BagLine[]): BagLine[] {
 export function shopReducer(state: ShopState, action: ShopAction): ShopState {
   switch (action.type) {
     case 'add': {
+      // Adding after an order was placed starts a fresh bag: the old lines were already bought.
+      const base: ShopState = state.order
+        ? { ...state, lines: [], couponCode: null, order: null }
+        : state
       const lines = mergeLines([
-        ...state.lines,
+        ...base.lines,
         { productId: action.productId, variant: action.variant, qty: clampQty(action.qty ?? 1) },
       ])
-      return reconcile({ ...state, lines, notice: null })
+      return reconcile({ ...base, lines, notice: null })
     }
     case 'set-qty': {
       const lines = state.lines.map((l) =>
@@ -131,6 +135,26 @@ export function shopReducer(state: ShopState, action: ShopAction): ShopState {
 
 const STORAGE_KEY = 'debris:v1'
 
+function isValidOrder(value: unknown): value is Order {
+  if (!value || typeof value !== 'object') return false
+  const o = value as Partial<Order>
+  return (
+    typeof o.id === 'string' &&
+    typeof o.amount === 'number' &&
+    typeof o.placedAt === 'string' &&
+    typeof o.deliveryBy === 'string' &&
+    typeof o.methodLabel === 'string' &&
+    typeof o.slotLabel === 'string' &&
+    typeof o.address === 'string' &&
+    Array.isArray(o.items) &&
+    o.items.every(
+      (i) =>
+        i && typeof i.productId === 'string' && typeof i.name === 'string' &&
+        typeof i.qty === 'number' && typeof i.price === 'number',
+    )
+  )
+}
+
 /** Reads persisted state defensively: anything malformed is dropped, never thrown. */
 export function loadState(): ShopState {
   try {
@@ -150,7 +174,7 @@ export function loadState(): ShopState {
     const lastMethod = methods.includes(parsed.lastMethod as PaymentMethod)
       ? (parsed.lastMethod as PaymentMethod)
       : null
-    const order = parsed.order && typeof parsed.order.id === 'string' ? parsed.order : null
+    const order = isValidOrder(parsed.order) ? parsed.order : null
     return reconcile({
       lines,
       couponCode: typeof parsed.couponCode === 'string' ? parsed.couponCode : null,
