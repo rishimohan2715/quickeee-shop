@@ -105,24 +105,24 @@ respected.
 ## Photo credits
 
 Product photos are from [Unsplash](https://unsplash.com) and used under the Unsplash License,
-cropped square and printed as a duotone over each tile colour. Source images
+cropped square, in natural colour on a tile tinted with each product's accent. Source images
 (`https://images.unsplash.com/photo-<id>`):
 
 | Product                  | Photo id                          |
 | ------------------------ | --------------------------------- |
-| K-9 Thruster Bell        | 1777886817803-b8a5afbddc6a        |
-| Cracked Solar Wing       | 1558449028-b53a39d100fc           |
-| Porthole Hatch No. 7     | 1777989110783-a68584af4f3f        |
-| Flight-Worn Helmet Shell | 1782965959481-82c0e02a6016        |
-| Gold Visor Lens          | 1792938406386-3576e1be0611        |
+| K-9 Thruster Bell        | 1637946902191-57cf1fe3c056       |
+| Cracked Solar Wing       | 1621495995068-18144056a287       |
+| Porthole Hatch No. 7     | 1735802247361-b5902cf33049       |
+| Flight-Worn Helmet Shell | 1748077472389-017a7766cc9f       |
+| Gold Visor Lens          | 1689666418910-1f43a80b943b       |
 | Pressure Gloves          | 1673294861057-4584f92b91d2        |
-| Mission Patch Pack       | 1764025851206-286bb8b8c0d0        |
+| Mission Patch Pack       | 1577595227458-da04364a61de       |
 | Oxygen Tank Lamp         | 1507473885765-e6ed057f782c        |
-| Cockpit Clock            | 1789273496179-55467a9f1fab        |
+| Cockpit Clock            | 1541480601022-2308c0f02487       |
 | Heat-Shield Coasters     | 1780241626535-9787b7b1a842        |
-| Re-entry Capsule Mug     | 1715586042107-fe6c029d7707        |
-| Zero-G Torque Wrench     | 1781901702560-31f9ff762d37        |
+| Re-entry Capsule Mug     | 1680818080459-1b9ad0e9cd78       |
+| Zero-G Torque Wrench     | 1611288870280-4a322b8ec7ec       |
 | EVA Tether Line          | 1615486172027-23610c38d3a8        |
-| Micrometeorite Dust Vial | 1605885428780-853badc52690        |
+| Micrometeorite Dust Vial | 1786311127561-cd8b4c9d0671       |
 
 The photos show everyday objects standing in for the fictional products.
