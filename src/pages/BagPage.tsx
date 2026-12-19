@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
 import { PriceBreakdown } from '../components/PriceBreakdown'
-import { ProductArt } from '../components/ProductArt'
+import { ProductImage } from '../components/ProductImage'
 import { Stepper } from '../components/Stepper'
 import { useToast } from '../components/Toasts'
 import { PRODUCTS_BY_ID } from '../data/products'
@@ -87,7 +87,7 @@ export function BagPage() {
               return (
                 <li className="line" key={key}>
                   <div className="line__art" style={{ background: p.tone }}>
-                    <ProductArt art={p.art} tone={p.tone} />
+                    <ProductImage src={p.image} blend={p.blend} />
                   </div>
                   <div className="line__info">
                     <p className="brand">{p.brand}</p>

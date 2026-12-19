@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { discountPercent, formatINR } from '../lib/money'
 import type { Product } from '../types'
-import { ProductArt } from './ProductArt'
+import { ProductImage } from './ProductImage'
 
 interface Props {
   product: Product | null
@@ -68,7 +68,7 @@ export function VariantSheet({ product, onClose, onAdd }: Props) {
         >
           <div className="sheet__head">
             <div className="sheet__thumb" style={{ background: product.tone }}>
-              <ProductArt art={product.art} tone={product.tone} />
+              <ProductImage src={product.image} blend={product.blend} />
             </div>
             <div>
               <p className="brand">{product.brand}</p>

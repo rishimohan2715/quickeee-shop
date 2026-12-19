@@ -1,21 +1,5 @@
 export type Category = 'Hull' | 'Wearable' | 'Desk' | 'Tools'
 
-export type ArtKey =
-  | 'thruster'
-  | 'panel'
-  | 'hatch'
-  | 'helmet'
-  | 'visor'
-  | 'gloves'
-  | 'patches'
-  | 'lamp'
-  | 'clock'
-  | 'coasters'
-  | 'mug'
-  | 'wrench'
-  | 'tether'
-  | 'vial'
-
 export interface Product {
   id: string
   serial: string
@@ -28,9 +12,12 @@ export interface Product {
   mrp: number
   variantLabel: string
   variants: string[]
-  art: ArtKey
-  /** Tile background colour for the product art. */
+  /** Public path to the product photo (Unsplash, see README credits). */
+  image: string
+  /** Tile colour the photo is printed onto. */
   tone: string
+  /** Dark-background photos use `screen` so the tile colour shows through; light ones use `multiply`. */
+  blend: 'multiply' | 'screen'
   blurb: string
 }
 

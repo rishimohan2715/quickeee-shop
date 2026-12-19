@@ -509,13 +509,34 @@ input[aria-invalid='true'] {
   display: grid;
   place-items: center;
 }
-.card__media .art {
-  width: 78%;
-  height: 78%;
-  transition: transform 0.25s;
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Printed onto the tile colour: greyscale + multiply gives every photo the same two-colour look. */
+  filter: grayscale(1) contrast(1.12);
 }
-.card:hover .art {
-  transform: rotate(-5deg) scale(1.05);
+.photo--multiply {
+  mix-blend-mode: multiply;
+}
+.photo--screen {
+  mix-blend-mode: screen;
+}
+.card__media .photo {
+  transition: transform 0.4s;
+}
+.card:hover .photo,
+.card:focus-within .photo {
+  transform: scale(1.05);
+  filter: none;
+  mix-blend-mode: normal;
+}
+.card__serial,
+.wish,
+.sticker,
+.card__blurb {
+  z-index: 2;
 }
 .card__serial {
   position: absolute;
@@ -530,14 +551,15 @@ input[aria-invalid='true'] {
 }
 .wish {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 6px;
+  right: 6px;
   width: 44px;
   height: 44px;
   display: grid;
   place-items: center;
-  background: transparent;
-  border: none;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
 }
 .wish:hover {
   color: var(--danger);
@@ -699,8 +721,8 @@ input[aria-invalid='true'] {
   display: grid;
   place-items: center;
 }
-.sheet__thumb .art {
-  width: 80%;
+.sheet__thumb {
+  overflow: hidden;
 }
 .sheet__title {
   font-family: var(--display);
@@ -843,8 +865,8 @@ input[aria-invalid='true'] {
   display: grid;
   place-items: center;
 }
-.line__art .art {
-  width: 82%;
+.line__art {
+  overflow: hidden;
 }
 .line__name {
   font-family: var(--display);
@@ -1592,8 +1614,8 @@ input[aria-invalid='true'] {
   display: grid;
   place-items: center;
 }
-.receipt__art .art {
-  width: 80%;
+.receipt__art {
+  overflow: hidden;
 }
 .receipt__name {
   display: flex;

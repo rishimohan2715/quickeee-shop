@@ -1,6 +1,6 @@
 import { discountPercent, formatINR } from '../lib/money'
 import type { Product } from '../types'
-import { ProductArt } from './ProductArt'
+import { ProductImage } from './ProductImage'
 
 interface Props {
   product: Product
@@ -32,7 +32,7 @@ export function ProductCard({ product, saved, onToggleSaved, onAdd }: Props) {
             />
           </svg>
         </button>
-        <ProductArt art={product.art} tone={product.tone} />
+        <ProductImage src={product.image} blend={product.blend} />
         {off > 0 && <span className="sticker">{off}% off</span>}
         <p className="card__blurb">{product.blurb}</p>
       </div>
