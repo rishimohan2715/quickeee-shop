@@ -1950,6 +1950,7 @@ a.btn {
 
 /* Bag: Base UI Meter + spring-driven fill. */
 .delivery-meter__label {
+  font-weight: 600;
   margin: 0;
 }
 .meter__fill {
