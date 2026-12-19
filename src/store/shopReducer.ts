@@ -108,7 +108,7 @@ export function shopReducer(state: ShopState, action: ShopAction): ShopState {
       return reconcile({ ...state, lines, wishlist, notice: null })
     }
     case 'apply-coupon':
-      return { ...state, couponCode: action.code.trim().toUpperCase(), notice: null }
+      return reconcile({ ...state, couponCode: action.code.trim().toUpperCase(), notice: null })
     case 'remove-coupon':
       return { ...state, couponCode: null, notice: null }
     case 'dismiss-notice':

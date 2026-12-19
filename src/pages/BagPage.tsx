@@ -16,11 +16,16 @@ export function BagPage() {
 
   const remove = (line: BagLine, index: number) => {
     const name = PRODUCTS_BY_ID[line.productId].name
+    const couponCode = state.couponCode
     dispatch({ type: 'remove', key: lineKey(line) })
     toast({
       message: `${name} removed`,
       actionLabel: 'Undo',
-      onAction: () => dispatch({ type: 'restore', line, index }),
+      onAction: () => {
+        dispatch({ type: 'restore', line, index })
+        // Bring back a coupon that the removal knocked out; the reducer re-checks it still qualifies.
+        if (couponCode) dispatch({ type: 'apply-coupon', code: couponCode })
+      },
     })
   }
 
@@ -161,7 +166,7 @@ export function BagPage() {
                   <p className="coupon-row__code">Have a coupon?</p>
                 </div>
                 <Link to="/coupons" className="btn btn--ghost">
-                  Find the best deal
+                  View offers
                 </Link>
               </>
             )}
