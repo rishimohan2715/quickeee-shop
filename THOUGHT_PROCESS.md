@@ -9,10 +9,13 @@ headlines, mono type for serial numbers and prices, and three loud colours (sign
 yellow, cobalt) used as flat blocks. Every product carries a serial number (`DB-0417`), discounts are
 stickers stuck on at an angle, and the delivery meter is a hazard-stripe bar.
 
-I drew the product art as SVG instead of using stock photos. It keeps the whole store visually
-consistent, avoids hotlinking images that can break, and means the first paint has no image requests.
-The trade-off is that the products are illustrations, not photographs, which would matter for a real
-store.
+Product photos are free Unsplash images of real objects (a rocket nozzle, a porthole, a flight
+gauge, a rope coil) standing in for the fictional products. Left as-is they look like a stock
+catalogue, so every photo is converted to greyscale and blended onto its tile colour (`multiply` for
+light backgrounds, `screen` for dark ones), which gives the whole range one two-colour print look.
+Hovering a card reveals the original colour. I first drew the products as SVG illustrations, but
+they read as generated rather than real, so I replaced them. The photos are bundled in the repo
+rather than hotlinked, so a CDN hiccup cannot break the page.
 
 Type: Big Shoulders Display (headlines), DM Mono (data), Instrument Sans (body).
 

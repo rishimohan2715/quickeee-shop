@@ -34,8 +34,8 @@ Node 20 or newer.
 ## Stack
 
 React 19 + TypeScript, Vite, React Router, plain CSS (custom properties, no UI kit), Vitest.
-No state library: one reducer behind a context. Product art is hand-drawn SVG, so there are no
-image requests and nothing to break offline except the web fonts.
+No state library: one reducer behind a context. Product photos are bundled in `public/products/`
+(downloaded once, not hotlinked), so the only external request is the web fonts.
 
 ## Try these
 
@@ -101,3 +101,28 @@ Across the app: bag, coupon and last payment method persist in `localStorage`; r
 360px phone to a 1440px desktop; labelled form fields, visible focus rings, 44px tap targets,
 `aria-live` for the bag count and toasts, errors announced with `role="alert"`, reduced-motion
 respected.
+
+## Photo credits
+
+Product photos are from [Unsplash](https://unsplash.com) and used under the Unsplash License,
+cropped square and printed as a duotone over each tile colour. Source images
+(`https://images.unsplash.com/photo-<id>`):
+
+| Product                  | Photo id                          |
+| ------------------------ | --------------------------------- |
+| K-9 Thruster Bell        | 1777886817803-b8a5afbddc6a        |
+| Cracked Solar Wing       | 1558449028-b53a39d100fc           |
+| Porthole Hatch No. 7     | 1777989110783-a68584af4f3f        |
+| Flight-Worn Helmet Shell | 1782965959481-82c0e02a6016        |
+| Gold Visor Lens          | 1792938406386-3576e1be0611        |
+| Pressure Gloves          | 1673294861057-4584f92b91d2        |
+| Mission Patch Pack       | 1764025851206-286bb8b8c0d0        |
+| Oxygen Tank Lamp         | 1507473885765-e6ed057f782c        |
+| Cockpit Clock            | 1789273496179-55467a9f1fab        |
+| Heat-Shield Coasters     | 1780241626535-9787b7b1a842        |
+| Re-entry Capsule Mug     | 1715586042107-fe6c029d7707        |
+| Zero-G Torque Wrench     | 1781901702560-31f9ff762d37        |
+| EVA Tether Line          | 1615486172027-23610c38d3a8        |
+| Micrometeorite Dust Vial | 1605885428780-853badc52690        |
+
+The photos show everyday objects standing in for the fictional products.
