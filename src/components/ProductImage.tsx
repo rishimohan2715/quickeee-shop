@@ -10,7 +10,7 @@ export function ProductImage({ src, blend }: Props) {
       className={`photo photo--${blend}`}
       src={src}
       alt=""
-      loading="lazy"
+      loading="eager"
       decoding="async"
       width={900}
       height={900}
