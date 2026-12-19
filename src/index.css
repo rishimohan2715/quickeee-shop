@@ -1992,3 +1992,13 @@ a.btn {
     gap: 4px;
   }
 }
+
+/* Buttons keep their place: no hover shove, the shadow stays the same size. */
+.btn:hover:not(:disabled):not([aria-disabled='true']) {
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+.btn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink);
+}

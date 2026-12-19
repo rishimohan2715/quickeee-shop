@@ -22,7 +22,7 @@ type Props = AsButton | AsLink
 
 /** Button that leans toward the cursor on a spring and presses in on tap. */
 export function MagneticButton(props: Props) {
-  const { variant = 'solid', size = 'md', block, className, children, pull = 0.22 } = props
+  const { variant = 'solid', size = 'md', block, className, children, pull = 0.12 } = props
   const x = useMotionValue(0)
   const y = useMotionValue(0)
   const sx = useSpring(x, SPRING_CONFIG)
@@ -35,8 +35,10 @@ export function MagneticButton(props: Props) {
   const move = (e: PointerEvent<HTMLSpanElement>) => {
     if (e.pointerType !== 'mouse') return
     const r = e.currentTarget.getBoundingClientRect()
-    x.set((e.clientX - (r.left + r.width / 2)) * pull)
-    y.set((e.clientY - (r.top + r.height / 2)) * pull)
+    // Capped so a wide button never slides out past its card edge.
+    const clamp = (v: number) => Math.max(-4, Math.min(4, v))
+    x.set(clamp((e.clientX - (r.left + r.width / 2)) * pull))
+    y.set(clamp((e.clientY - (r.top + r.height / 2)) * pull))
   }
   const leave = () => {
     x.set(0)
@@ -68,7 +70,8 @@ export function MagneticButton(props: Props) {
     )
   }
 
-  const disabled = props.to === undefined && props.disabled
+  // Full-width buttons have nowhere to lean; they only press in on tap.
+  const disabled = (props.to === undefined && props.disabled) || block
   return (
     <motion.span
       className={`magnetic${block ? ' magnetic--block' : ''}`}

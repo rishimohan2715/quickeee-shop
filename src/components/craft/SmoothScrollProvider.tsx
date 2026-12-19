@@ -9,7 +9,7 @@ import { setLenis } from '../../lib/scroll'
 export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9 })
+    const lenis = new Lenis({ lerp: 0.2, wheelMultiplier: 1.15, syncTouch: false })
     setLenis(lenis)
     let frame = requestAnimationFrame(function raf(time) {
       lenis.raf(time)
