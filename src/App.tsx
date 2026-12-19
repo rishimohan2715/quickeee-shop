@@ -9,10 +9,29 @@ import { ListingPage } from './pages/ListingPage'
 import { ShopProvider } from './store/ShopContext'
 
 // The listing is the landing page; everything after it loads on demand.
-const BagPage = lazy(() => import('./pages/BagPage').then((m) => ({ default: m.BagPage })))
-const CouponsPage = lazy(() => import('./pages/CouponsPage').then((m) => ({ default: m.CouponsPage })))
-const CheckoutPage = lazy(() => import('./pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage })))
-const SuccessPage = lazy(() => import('./pages/SuccessPage').then((m) => ({ default: m.SuccessPage })))
+const loadBag = () => import('./pages/BagPage').then((m) => ({ default: m.BagPage }))
+const loadCoupons = () => import('./pages/CouponsPage').then((m) => ({ default: m.CouponsPage }))
+const loadCheckout = () => import('./pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage }))
+const loadSuccess = () => import('./pages/SuccessPage').then((m) => ({ default: m.SuccessPage }))
+const BagPage = lazy(loadBag)
+const CouponsPage = lazy(loadCoupons)
+const CheckoutPage = lazy(loadCheckout)
+const SuccessPage = lazy(loadSuccess)
+
+// A stale tab can point at chunks a newer deploy removed: reload once to pick up the new build.
+window.addEventListener('vite:preloadError', () => {
+  if (!sessionStorage.getItem('debris:reloaded')) {
+    sessionStorage.setItem('debris:reloaded', '1')
+    window.location.reload()
+  }
+})
+
+// Fetch the other pages once the listing is idle so moving between steps never waits on the network.
+const warm = () => [loadBag, loadCoupons, loadCheckout, loadSuccess].forEach((load) => void load().catch(() => {}))
+if (typeof window !== 'undefined') {
+  const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500))
+  idle(warm)
+}
 
 export default function App() {
   return (

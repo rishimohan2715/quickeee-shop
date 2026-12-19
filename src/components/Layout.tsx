@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import { Suspense, useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { SPRING } from '../lib/motion'
+import { RouteBoundary } from './RouteBoundary'
 import { scrollToTop } from '../lib/scroll'
 import { dismissRouteToasts } from '../lib/notify'
 import { setSoundEnabled, tick, useSoundEnabled } from '../lib/sound'
@@ -121,9 +122,11 @@ export function Layout() {
           transition={SPRING}
         >
           {/* Header and footer stay put while a lazily loaded page arrives. */}
-          <Suspense fallback={null}>
-            <Outlet />
-          </Suspense>
+          <RouteBoundary>
+            <Suspense fallback={<p className="wrap page muted" role="status">Loading…</p>}>
+              <Outlet />
+            </Suspense>
+          </RouteBoundary>
         </motion.div>
       </main>
       <footer className="footer">
