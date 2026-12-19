@@ -6,7 +6,8 @@ no backend, and no payment, address or card detail ever leaves the browser.
 
 **Flow:** Product listing → Bag → Offers (coupons) → Checkout & payment → Order success.
 
-- Live: _add the deployed URL here_
+- Live: https://quickeee-shop-one.vercel.app
+- Repo: https://github.com/rishimohan2715/quickeee-shop
 - Write-up: [THOUGHT_PROCESS.md](./THOUGHT_PROCESS.md)
 
 ## Screenshots
