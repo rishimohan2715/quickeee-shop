@@ -34,6 +34,21 @@ Node 20 or newer.
 ## Stack
 
 React 19 + TypeScript, Vite, React Router, plain CSS (custom properties, no UI kit), Vitest.
+
+Interface layer (none of it changes the layout, it is there for feel and accessibility):
+
+| Library | Used for |
+| --- | --- |
+| `motion` | One spring for all movement, shared-element indicators (step trail, category tabs), masked headline reveals, magnetic buttons, page transitions |
+| `lenis` | Scroll inertia at the app root (off when reduced motion is requested) |
+| `vaul` | Variant picker (bottom sheet on phones, side drawer on desktop) and the mobile order summary |
+| `sonner` | Toasts with undo and swipe to dismiss |
+| `@base-ui/react` | Unstyled, accessible tabs, radio group, meter and collapsible |
+| `@react-spring/web` | Rolling rupee amounts that can be retargeted mid-flight |
+| `@phosphor-icons/react`, `@radix-ui/react-icons` | Icons |
+| Web Audio | A few synthesised ticks (no audio files), with a mute button in the header |
+
+`@base-ui/react` is the maintained name of `@base-ui-components/react`, which only exists as an old pre-release.
 No state library: one reducer behind a context. Product photos are bundled in `public/products/`
 (downloaded once, not hotlinked), so the only external request is the web fonts.
 

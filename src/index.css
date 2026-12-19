@@ -1696,3 +1696,298 @@ input[aria-invalid='true'] {
 .receipt__art {
   background: color-mix(in srgb, var(--tone, #d8cfb8) 13%, #f7f3ea);
 }
+
+/* ───────────────────────── library enhancements ───────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.desktop-only {
+  display: none;
+}
+@media (min-width: 960px) {
+  .desktop-only {
+    display: block;
+  }
+}
+
+/* Masked line reveal: each line rises from behind its own overflow-hidden box. */
+.mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.07em 0 0.04em;
+  margin: -0.07em 0 -0.04em;
+}
+.mask__line {
+  display: block;
+}
+
+/* Magnetic buttons: motion drives the transform, so the CSS hover shove is switched off. */
+.magnetic {
+  display: inline-block;
+}
+.magnetic--block {
+  display: block;
+}
+.magnetic .btn {
+  transition: none;
+}
+.magnetic .btn:hover:not(:disabled):not([aria-disabled='true']) {
+  transform: none;
+}
+.btn--solid {
+  background: var(--ink);
+  color: var(--paper);
+}
+.btn--ghost {
+  background: transparent;
+  color: var(--ink);
+}
+.btn--ghost:hover:not(:disabled) {
+  background: var(--orange);
+}
+a.btn {
+  text-decoration: none;
+}
+
+/* Category tabs: Base UI Tabs with a sliding ink block behind the active one. */
+.chiprow__tabs,
+.chiprow__list {
+  display: contents;
+}
+.tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  isolation: isolate;
+}
+.tag__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+}
+.tag[aria-selected='true'] {
+  background: transparent;
+  color: var(--paper);
+}
+.tag:not([aria-selected='true']):not([aria-pressed='true']):hover {
+  background: var(--paper-2);
+}
+
+/* Steps: the current block slides between steps. */
+.steps li {
+  position: relative;
+  isolation: isolate;
+}
+.steps li.is-current {
+  background: transparent;
+}
+.steps__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  color: inherit;
+}
+.sound-btn {
+  margin-left: auto;
+}
+.header__nav {
+  margin-right: 0;
+}
+.footer__heart {
+  display: inline-block;
+  vertical-align: -2px;
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Vaul drawers, in the existing paper-and-ink style. */
+.drawer__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(14, 14, 14, 0.6);
+}
+.drawer {
+  position: fixed;
+  z-index: 71;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--border);
+  outline: none;
+  display: flex;
+  flex-direction: column;
+}
+.drawer[data-vaul-drawer-direction='bottom'] {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 92vh;
+  border-bottom: none;
+  border-inline: none;
+}
+.drawer[data-vaul-drawer-direction='bottom']::before {
+  content: '';
+  flex: none;
+  width: 48px;
+  height: 4px;
+  margin: 10px auto 0;
+  background: var(--ink);
+}
+.drawer[data-vaul-drawer-direction='right'] {
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: min(460px, 100vw);
+  border-top: none;
+  border-bottom: none;
+  border-right: none;
+  box-shadow: -8px 0 0 var(--ink);
+}
+.drawer__body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px 18px calc(18px + var(--footer-h));
+  overflow-y: auto;
+}
+.drawer__head {
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  gap: 14px;
+  align-items: start;
+}
+.drawer__thumb {
+  width: 76px;
+  height: 76px;
+  border: var(--border);
+  overflow: hidden;
+  background: var(--card);
+}
+.drawer__title {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 30px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.options__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: var(--border);
+  background: var(--card);
+  font-weight: 600;
+  cursor: pointer;
+}
+.option:hover {
+  background: var(--paper-2);
+}
+.option[aria-checked='true'] {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: var(--shadow-sm);
+}
+.option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.option:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* Sonner toasts reuse the original toast styling. */
+[data-sonner-toaster] {
+  --width: min(440px, calc(100vw - 24px));
+}
+.toast {
+  width: var(--width);
+  font-size: 14px;
+}
+.toast__title {
+  flex: 1;
+}
+.toast__action {
+  margin-left: 12px;
+  cursor: pointer;
+}
+
+/* Bag: Base UI Meter + spring-driven fill. */
+.delivery-meter__label {
+  margin: 0;
+}
+.meter__fill {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(135deg, var(--orange) 0 8px, var(--yellow) 8px 16px);
+}
+
+/* Offers: Base UI Collapsible for terms. */
+.terms {
+  flex-basis: 100%;
+  width: 100%;
+}
+.terms__trigger[data-panel-open] svg {
+  transform: rotate(180deg);
+}
+.terms__panel {
+  overflow: hidden;
+}
+.terms__panel[hidden] {
+  display: none;
+}
+.coupon__actions .terms {
+  margin-top: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mask__line {
+    transform: none !important;
+  }
+}
+
+/* Phones: the header row is full, so Offers drops out of it (it stays reachable from the bag and the steps). */
+@media (max-width: 479px) {
+  .header__nav a:nth-child(2) {
+    display: none;
+  }
+  .header__row {
+    gap: 4px;
+  }
+}

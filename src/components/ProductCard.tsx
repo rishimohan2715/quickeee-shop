@@ -1,19 +1,31 @@
+import { Heart } from '@phosphor-icons/react'
+import { motion } from 'motion/react'
 import { discountPercent, formatINR } from '../lib/money'
+import { SPRING } from '../lib/motion'
+import { tick } from '../lib/sound'
 import type { Product } from '../types'
 import { toneStyle } from '../lib/tone'
+import { MagneticButton } from './craft/MagneticButton'
 import { ProductImage } from './ProductImage'
 
 interface Props {
   product: Product
+  index: number
   saved: boolean
   onToggleSaved: () => void
   onAdd: () => void
 }
 
-export function ProductCard({ product, saved, onToggleSaved, onAdd }: Props) {
+export function ProductCard({ product, index, saved, onToggleSaved, onAdd }: Props) {
   const off = discountPercent(product.price, product.mrp)
   return (
-    <article className="card">
+    <motion.article
+      className="card"
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '0px 0px -40px 0px' }}
+      transition={{ ...SPRING, delay: (index % 4) * 0.04 }}
+    >
       <div className="card__media" style={toneStyle(product.tone)}>
         <span className="card__serial">{product.serial}</span>
         <button
@@ -21,17 +33,12 @@ export function ProductCard({ product, saved, onToggleSaved, onAdd }: Props) {
           className="wish"
           aria-pressed={saved}
           aria-label={saved ? `Remove ${product.name} from saved` : `Save ${product.name}`}
-          onClick={onToggleSaved}
+          onClick={() => {
+            tick('tap')
+            onToggleSaved()
+          }}
         >
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-            <path
-              d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"
-              fill={saved ? 'currentColor' : 'none'}
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <Heart size={19} weight={saved ? 'fill' : 'bold'} aria-hidden="true" />
         </button>
         <ProductImage src={product.image} />
         {off > 0 && <span className="sticker">{off}% off</span>}
@@ -45,11 +52,11 @@ export function ProductCard({ product, saved, onToggleSaved, onAdd }: Props) {
           <s aria-label={`MRP ${formatINR(product.mrp)}`}>{formatINR(product.mrp)}</s>
           <span className="price__off">{off}% off</span>
         </p>
-        <button type="button" className="btn btn--block" onClick={onAdd}>
+        <MagneticButton block onClick={onAdd}>
           Add to bag
-        </button>
+        </MagneticButton>
       </div>
-    </article>
+    </motion.article>
   )
 }
 

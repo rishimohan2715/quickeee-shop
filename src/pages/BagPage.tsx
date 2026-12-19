@@ -1,92 +1,123 @@
+import { Meter } from '@base-ui/react/meter'
+import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
+import { MagneticButton } from '../components/craft/MagneticButton'
+import { MaskedReveal } from '../components/craft/MaskedReveal'
 import { EmptyState } from '../components/EmptyState'
 import { PriceBreakdown } from '../components/PriceBreakdown'
-import { toneStyle } from '../lib/tone'
 import { ProductImage } from '../components/ProductImage'
 import { Stepper } from '../components/Stepper'
-import { useToast } from '../components/Toasts'
+import { toneStyle } from '../lib/tone'
 import { PRODUCTS_BY_ID } from '../data/products'
 import { discountPercent, formatINR } from '../lib/money'
+import { SPRING } from '../lib/motion'
+import { notify } from '../lib/notify'
 import { FREE_DELIVERY_ABOVE, lineKey, MAX_QTY } from '../lib/pricing'
 import { useShop } from '../store/ShopContext'
 import type { BagLine } from '../types'
 
 export function BagPage() {
   const { state, dispatch, totals, coupon } = useShop()
-  const toast = useToast()
 
   const remove = (line: BagLine, index: number) => {
     const name = PRODUCTS_BY_ID[line.productId].name
     const couponCode = state.couponCode
     dispatch({ type: 'remove', key: lineKey(line) })
-    toast({
-      message: `${name} removed`,
-      actionLabel: 'Undo',
-      onAction: () => {
-        dispatch({ type: 'restore', line, index })
-        // Bring back a coupon that the removal knocked out; the reducer re-checks it still qualifies.
-        if (couponCode) dispatch({ type: 'apply-coupon', code: couponCode })
+    notify(`${name} removed`, {
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          dispatch({ type: 'restore', line, index })
+          // Bring back a coupon that the removal knocked out; the reducer re-checks it still qualifies.
+          if (couponCode) dispatch({ type: 'apply-coupon', code: couponCode })
+        },
       },
     })
   }
 
   const moveToSaved = (line: BagLine) => {
-    const name = PRODUCTS_BY_ID[line.productId].name
     dispatch({ type: 'move-to-wishlist', key: lineKey(line) })
-    toast({ message: `${name} moved to saved` })
+    notify(`${PRODUCTS_BY_ID[line.productId].name} moved to saved`)
   }
+
+  const notice = state.notice && (
+    <div className="notice" role="status">
+      <p>{state.notice}</p>
+      <button type="button" className="link" onClick={() => dispatch({ type: 'dismiss-notice' })}>
+        Dismiss
+      </button>
+    </div>
+  )
 
   if (state.lines.length === 0) {
     return (
       <div className="wrap page">
-        <h1 className="page-title">Your bag</h1>
-        {state.notice && <Notice text={state.notice} onDismiss={() => dispatch({ type: 'dismiss-notice' })} />}
+        <MaskedReveal className="page-title" label="Your bag" lines={['Your bag']} />
+        {notice}
         <EmptyState
-          title="Your bag is empty"
+          title="The bag is empty"
           action={
-            <Link to="/" className="btn btn--lg">
+            <MagneticButton to="/" size="lg">
               Back to the shop
-            </Link>
+            </MagneticButton>
           }
         >
-          Nothing in orbit yet. Pick something from the catalogue and it will land here.
+          Add something from the catalogue and it will show up here.
         </EmptyState>
       </div>
     )
   }
 
-  const progress = Math.min(100, Math.round((totals.subtotal / (FREE_DELIVERY_ABOVE + 1)) * 100))
+  const progress = Math.min(100, (totals.subtotal / (FREE_DELIVERY_ABOVE + 1)) * 100)
 
   return (
     <div className="wrap page">
-      <h1 className="page-title">
-        Your bag <span className="page-title__count">{totals.itemCount}</span>
-      </h1>
-      {state.notice && <Notice text={state.notice} onDismiss={() => dispatch({ type: 'dismiss-notice' })} />}
+      <MaskedReveal
+        className="page-title"
+        label={`Your bag, ${totals.itemCount} items`}
+        lines={[
+          <>
+            Your bag <span className="page-title__count">{totals.itemCount}</span>
+          </>,
+        ]}
+      />
+      {notice}
 
       <div className="split">
         <div className="split__main">
-          <section className="delivery-meter" aria-label="Free delivery progress">
-            <p>
+          <Meter.Root className="delivery-meter" value={totals.subtotal} min={0} max={FREE_DELIVERY_ABOVE + 1}>
+            <Meter.Label className="delivery-meter__label">
               {totals.toFreeDelivery > 0 ? (
                 <>
-                  Add <strong>{formatINR(totals.toFreeDelivery)}</strong> more for free delivery
+                  Add <span className="num">{formatINR(totals.toFreeDelivery)}</span> more for free delivery
                 </>
               ) : (
-                <strong>You&apos;ve unlocked free delivery</strong>
+                "You've unlocked free delivery"
               )}
-            </p>
-            <div className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label="Progress to free delivery">
-              <span style={{ width: `${progress}%` }} />
+            </Meter.Label>
+            <div className="meter">
+              <motion.div
+                className="meter__fill"
+                initial={false}
+                animate={{ width: `${progress}%` }}
+                transition={SPRING}
+              />
             </div>
-          </section>
+          </Meter.Root>
 
           <ul className="lines">
             {state.lines.map((line, index) => {
               const p = PRODUCTS_BY_ID[line.productId]
               const key = lineKey(line)
               return (
-                <li className="line" key={key}>
+                <motion.li
+                  className="line"
+                  key={key}
+                  layout="position"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={SPRING}
+                >
                   <div className="line__art" style={toneStyle(p.tone)}>
                     <ProductImage src={p.image} />
                   </div>
@@ -108,11 +139,11 @@ export function BagPage() {
                       </select>
                     </div>
                     <p className="price">
-                      <strong>{formatINR(p.price * line.qty)}</strong>
-                      <s>{formatINR(p.mrp * line.qty)}</s>
+                      <strong className="num">{formatINR(p.price * line.qty)}</strong>
+                      <s className="num">{formatINR(p.mrp * line.qty)}</s>
                       <span className="price__off">{discountPercent(p.price, p.mrp)}% off</span>
                     </p>
-                    {line.qty > 1 && <p className="muted">{formatINR(p.price)} each</p>}
+                    {line.qty > 1 && <p className="muted num">{formatINR(p.price)} each</p>}
                   </div>
                   <div className="line__actions">
                     <Stepper
@@ -135,7 +166,7 @@ export function BagPage() {
                       </button>
                     </div>
                   </div>
-                </li>
+                </motion.li>
               )
             })}
           </ul>
@@ -147,7 +178,7 @@ export function BagPage() {
               <>
                 <div>
                   <p className="eyebrow">Coupon applied</p>
-                  <p className="coupon-row__code">
+                  <p className="coupon-row__code num">
                     {coupon.code} <span className="muted">saves {formatINR(totals.couponDiscount)}</span>
                   </p>
                 </div>
@@ -155,7 +186,11 @@ export function BagPage() {
                   <Link to="/coupons" className="link">
                     Change
                   </Link>
-                  <button type="button" className="link link--danger" onClick={() => dispatch({ type: 'remove-coupon' })}>
+                  <button
+                    type="button"
+                    className="link link--danger"
+                    onClick={() => dispatch({ type: 'remove-coupon' })}
+                  >
                     Remove
                   </button>
                 </div>
@@ -164,9 +199,9 @@ export function BagPage() {
               <>
                 <div>
                   <p className="eyebrow">Offers</p>
-                  <p className="coupon-row__code">Have a coupon?</p>
+                  <p className="coupon-row__code">No coupon applied</p>
                 </div>
-                <Link to="/coupons" className="btn btn--ghost">
+                <Link to="/coupons" className="link">
                   View offers
                 </Link>
               </>
@@ -175,32 +210,23 @@ export function BagPage() {
 
           <PriceBreakdown totals={totals} couponCode={coupon?.code} />
 
-          <Link to="/checkout" className="btn btn--block btn--lg btn--desktop-only">
-            Checkout · {formatINR(totals.payable)}
-          </Link>
+          <div className="desktop-only">
+            <MagneticButton to="/checkout" size="lg" block>
+              Checkout · <span className="num">{formatINR(totals.payable)}</span>
+            </MagneticButton>
+          </div>
         </aside>
       </div>
 
       <div className="stickybar">
         <div>
           <p className="stickybar__label">Amount payable</p>
-          <p className="stickybar__amount">{formatINR(totals.payable)}</p>
+          <p className="stickybar__amount num">{formatINR(totals.payable)}</p>
         </div>
-        <Link to="/checkout" className="btn btn--lg">
+        <MagneticButton to="/checkout" size="lg">
           Checkout
-        </Link>
+        </MagneticButton>
       </div>
-    </div>
-  )
-}
-
-function Notice({ text, onDismiss }: { text: string; onDismiss: () => void }) {
-  return (
-    <div className="notice" role="status">
-      <p>{text}</p>
-      <button type="button" className="icon-btn" aria-label="Dismiss message" onClick={onDismiss}>
-        ✕
-      </button>
     </div>
   )
 }

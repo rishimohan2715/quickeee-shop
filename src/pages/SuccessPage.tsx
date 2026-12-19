@@ -1,7 +1,10 @@
+import { motion } from 'motion/react'
 import { Navigate, useNavigate } from 'react-router-dom'
+import { MagneticButton } from '../components/craft/MagneticButton'
 import { PRODUCTS_BY_ID } from '../data/products'
 import { formatDateTime, formatDeliveryDate } from '../lib/dates'
 import { formatINR } from '../lib/money'
+import { SPRING } from '../lib/motion'
 import { toneStyle } from '../lib/tone'
 import { ProductImage } from '../components/ProductImage'
 import { useShop } from '../store/ShopContext'
@@ -54,8 +57,29 @@ export function SuccessPage() {
     <div className="wrap page">
       <section className="success" aria-labelledby="success-h">
         <svg className="success__mark" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true" focusable="false">
-          <circle className="success__ring" cx="60" cy="60" r="50" fill="var(--yellow)" stroke="var(--ink)" strokeWidth="6" />
-          <path className="success__tick" d="M36 62l16 16 32-38" fill="none" stroke="var(--ink)" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+          <motion.circle
+            cx="60"
+            cy="60"
+            r="50"
+            fill="var(--yellow)"
+            stroke="var(--ink)"
+            strokeWidth="6"
+            initial={{ scale: 0.2, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={SPRING}
+            style={{ transformOrigin: 'center' }}
+          />
+          <motion.path
+            d="M36 62l16 16 32-38"
+            fill="none"
+            stroke="var(--ink)"
+            strokeWidth="9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ ...SPRING, delay: 0.2 }}
+          />
         </svg>
         <p className="eyebrow">Order confirmed (demo)</p>
         <h1 id="success-h" className="success__title">
@@ -118,12 +142,12 @@ export function SuccessPage() {
         <p className="muted receipt__address">Delivering to: {order.address}</p>
 
         <div className="receipt__btns">
-          <button type="button" className="btn btn--lg" onClick={continueShopping}>
+          <MagneticButton size="lg" onClick={continueShopping}>
             Continue shopping
-          </button>
-          <button type="button" className="btn btn--ghost btn--lg" onClick={() => downloadReceipt(order)}>
+          </MagneticButton>
+          <MagneticButton variant="ghost" size="lg" onClick={() => downloadReceipt(order)}>
             Download receipt
-          </button>
+          </MagneticButton>
         </div>
       </div>
     </div>

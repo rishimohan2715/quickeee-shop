@@ -1,7 +1,11 @@
-import { useCallback, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Lock } from '@phosphor-icons/react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { Drawer } from 'vaul'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { AddressSection } from '../components/checkout/AddressSection'
 import { PaymentMethods, type PaymentStatus } from '../components/checkout/PaymentMethods'
+import { MagneticButton } from '../components/craft/MagneticButton'
+import { MaskedReveal } from '../components/craft/MaskedReveal'
 import { EmptyState } from '../components/EmptyState'
 import { PriceBreakdown } from '../components/PriceBreakdown'
 import { SEED_ADDRESSES, formatAddress, type Address } from '../data/addresses'
@@ -9,6 +13,7 @@ import { PRODUCTS_BY_ID } from '../data/products'
 import { addDays } from '../lib/dates'
 import { formatINR } from '../lib/money'
 import { mockPay } from '../lib/payments'
+import { tick } from '../lib/sound'
 import { useShop } from '../store/ShopContext'
 import type { Order } from '../types'
 
@@ -35,24 +40,34 @@ export function CheckoutPage() {
   const [status, setStatus] = useState<PaymentStatus | null>(null)
   const [processing, setProcessing] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
-  const [summaryOpen, setSummaryOpen] = useState(false)
   const paying = useRef(false)
+  const mounted = useRef(true)
+
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
 
   const onStatus = useCallback((next: PaymentStatus) => setStatus(next), [])
+
+  // Back-navigating from the receipt must not offer a second payment for the same bag.
+  if (state.order) return <Navigate to="/success" replace />
 
   if (state.lines.length === 0) {
     return (
       <div className="wrap page">
-        <h1 className="page-title">Checkout</h1>
+        <MaskedReveal className="page-title" lines={['Checkout']} />
         <EmptyState
           title="Nothing to pay for"
           action={
-            <Link to="/" className="btn btn--lg">
+            <MagneticButton to="/" size="lg">
               Back to the shop
-            </Link>
+            </MagneticButton>
           }
         >
-          Your bag is empty. Add something first.
+          The bag is empty.
         </EmptyState>
       </div>
     )
@@ -62,7 +77,6 @@ export function CheckoutPage() {
   const slot = SLOTS.find((s) => s.id === slotId) ?? SLOTS[0]
   const canPay = Boolean(status?.valid) && !processing
   const payLabel = status?.method === 'cod' ? 'Place order' : 'Pay'
-  const amountLabel = `${payLabel} ${formatINR(totals.payable)}`
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -73,6 +87,8 @@ export function CheckoutPage() {
     setFailure(null)
     try {
       await mockPay(status.attempt)
+      // Left the page while the (mock) gateway was working: treat it as cancelled, not as a surprise order.
+      if (!mounted.current) return
       const placedAt = new Date()
       const order: Order = {
         id: makeOrderId(),
@@ -95,26 +111,33 @@ export function CheckoutPage() {
           }
         }),
       }
+      tick('confirm')
       dispatch({ type: 'set-last-method', method: status.method })
       dispatch({ type: 'place-order', order })
       navigate('/success', { replace: true })
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
+      if (mounted.current) setFailure(err instanceof Error ? err.message : 'Something went wrong. Try again.')
     } finally {
       paying.current = false
-      setProcessing(false)
+      if (mounted.current) setProcessing(false)
     }
   }
 
-  const payButton = (className: string) => (
-    <button type="submit" form="pay-form" className={className} disabled={!canPay}>
-      {processing ? 'Processing…' : amountLabel}
-    </button>
+  const payButton = (size?: 'lg') => (
+    <MagneticButton type="submit" form="pay-form" size={size} block disabled={!canPay}>
+      {processing ? (
+        'Processing'
+      ) : (
+        <>
+          {payLabel} <span className="num">{formatINR(totals.payable)}</span>
+        </>
+      )}
+    </MagneticButton>
   )
 
   return (
     <div className="wrap page">
-      <h1 className="page-title">Checkout</h1>
+      <MaskedReveal className="page-title" lines={['Checkout']} />
 
       <form id="pay-form" className="split" onSubmit={onSubmit} noValidate>
         <div className="split__main">
@@ -148,12 +171,12 @@ export function CheckoutPage() {
 
           {failure && (
             <div className="failure" role="alert">
-              <p className="failure__title">Payment didn&apos;t go through</p>
+              <p className="failure__title">Payment failed</p>
               <p>{failure}</p>
-              <p className="muted">You haven&apos;t been charged. Fix the details above or pick another method, then retry.</p>
-              <button type="submit" className="btn" disabled={!canPay}>
-                Retry {formatINR(totals.payable)}
-              </button>
+              <p className="muted">Nothing was charged. Fix the details or pick another method, then retry.</p>
+              <MagneticButton type="submit" disabled={!canPay}>
+                Retry <span className="num">{formatINR(totals.payable)}</span>
+              </MagneticButton>
             </div>
           )}
         </div>
@@ -161,33 +184,33 @@ export function CheckoutPage() {
         <aside className="split__side" aria-label="Order summary">
           <PriceBreakdown totals={totals} couponCode={coupon?.code} title="Order summary" />
           <p className="secure">
-            <span aria-hidden="true">🔒</span> Demo checkout. No real payment is taken and no card data is stored.
+            <Lock size={14} weight="light" aria-hidden="true" /> Demo checkout. No payment is taken and no card
+            details are stored.
           </p>
-          {payButton('btn btn--block btn--lg btn--desktop-only')}
-          {!canPay && status?.hint && <p className="hint pay-hint">{status.hint}</p>}
+          <div className="desktop-only">{payButton('lg')}</div>
+          {!canPay && status?.hint && <p className="hint pay-hint desktop-only">{status.hint}</p>}
         </aside>
       </form>
 
       <div className="stickybar stickybar--stack">
-        {summaryOpen && (
-          <div id="mobile-summary" className="stickybar__panel">
-            <PriceBreakdown totals={totals} couponCode={coupon?.code} title="Order summary" />
-          </div>
-        )}
         <div className="stickybar__row">
           <div>
-            <button
-              type="button"
-              className="link stickybar__toggle"
-              aria-expanded={summaryOpen}
-              aria-controls="mobile-summary"
-              onClick={() => setSummaryOpen((v) => !v)}
-            >
-              {summaryOpen ? 'Hide' : 'View'} summary
-            </button>
-            <p className="stickybar__amount">{formatINR(totals.payable)}</p>
+            <Drawer.Root>
+              <Drawer.Trigger className="link stickybar__toggle">View summary</Drawer.Trigger>
+              <Drawer.Portal>
+                <Drawer.Overlay className="drawer__overlay" />
+                <Drawer.Content className="drawer drawer--summary" data-lenis-prevent aria-describedby={undefined}>
+                  <Drawer.Title className="sr-only">Order summary</Drawer.Title>
+                  <div className="drawer__body">
+                    <PriceBreakdown totals={totals} couponCode={coupon?.code} title="Order summary" />
+                    <Drawer.Close className="link">Close</Drawer.Close>
+                  </div>
+                </Drawer.Content>
+              </Drawer.Portal>
+            </Drawer.Root>
+            <p className="stickybar__amount num">{formatINR(totals.payable)}</p>
           </div>
-          {payButton('btn btn--lg')}
+          {payButton('lg')}
         </div>
         {!canPay && status?.hint && <p className="hint pay-hint">{status.hint}</p>}
       </div>
@@ -197,7 +220,7 @@ export function CheckoutPage() {
           <div className="overlay__card">
             <span className="spinner" aria-hidden="true" />
             <p className="overlay__title">Processing payment</p>
-            <p className="muted">Please don&apos;t close or refresh this page.</p>
+            <p className="muted">Stay on this page until it finishes.</p>
           </div>
         </div>
       )}

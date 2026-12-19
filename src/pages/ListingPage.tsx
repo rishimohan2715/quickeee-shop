@@ -1,11 +1,18 @@
+import { Tabs } from '@base-ui/react/tabs'
+import { Heart } from '@phosphor-icons/react'
+import { motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { MagneticButton } from '../components/craft/MagneticButton'
+import { MaskedReveal } from '../components/craft/MaskedReveal'
 import { EmptyState } from '../components/EmptyState'
 import { CardSkeleton, ProductCard } from '../components/ProductCard'
-import { useToast } from '../components/Toasts'
 import { VariantSheet } from '../components/VariantSheet'
 import { fetchProducts } from '../data/products'
 import { discountPercent, formatINR } from '../lib/money'
+import { SPRING } from '../lib/motion'
+import { notify } from '../lib/notify'
+import { tick } from '../lib/sound'
 import { useShop } from '../store/ShopContext'
 import type { Category, Product } from '../types'
 
@@ -38,7 +45,6 @@ function sortProducts(list: Product[], sort: Sort): Product[] {
 
 export function ListingPage() {
   const { state, dispatch } = useShop()
-  const toast = useToast()
   const navigate = useNavigate()
 
   const [products, setProducts] = useState<Product[] | null>(null)
@@ -80,12 +86,12 @@ export function ListingPage() {
   }
 
   const addToBag = (product: Product, variant: string) => {
+    tick('add')
     dispatch({ type: 'add', productId: product.id, variant })
     setPicking(null)
-    toast({
-      message: `${product.name} (${variant}) is in your bag`,
-      actionLabel: 'View bag',
-      onAction: () => navigate('/bag'),
+    notify(`${product.name} (${variant}) is in your bag`, {
+      id: 'bag-added',
+      action: { label: 'View bag', onClick: () => navigate('/bag') },
     })
   }
 
@@ -93,11 +99,12 @@ export function ListingPage() {
     <div className="wrap page">
       <section className="hero">
         <p className="eyebrow">Reclaimed orbital hardware</p>
-        <h1 className="hero__title">
-          Own a piece
-          <br />
-          of the <em>wreckage.</em>
-        </h1>
+        <MaskedReveal
+          as="h1"
+          className="hero__title"
+          label="Own a piece of the wreckage."
+          lines={['Own a piece', 'of the', <em key="w">wreckage.</em>]}
+        />
         <p className="hero__sub">
           Retired thrusters, scuffed helmets and other things that used to be in space. Every piece
           is tagged, serialised and slightly sorry.
@@ -136,25 +143,35 @@ export function ListingPage() {
         </div>
       </section>
 
-      <div className="chiprow" role="group" aria-label="Category">
-        {CATEGORIES.map((c) => (
-          <button
-            key={c}
-            type="button"
-            className="tag"
-            aria-pressed={category === c}
-            onClick={() => setCategory(c)}
-          >
-            {c}
-          </button>
-        ))}
+      <div className="chiprow">
+        <Tabs.Root
+          className="chiprow__tabs"
+          value={category}
+          onValueChange={(v) => {
+            tick('tap')
+            setCategory(v as 'All' | Category)
+          }}
+        >
+          <Tabs.List className="chiprow__list" aria-label="Category">
+            {CATEGORIES.map((c) => (
+              <Tabs.Tab key={c} value={c} className="tag">
+                {category === c && <motion.span layoutId="tag-bg" className="tag__bg" transition={SPRING} />}
+                <span className="tag__label">{c}</span>
+              </Tabs.Tab>
+            ))}
+          </Tabs.List>
+        </Tabs.Root>
         <button
           type="button"
           className="tag tag--saved"
           aria-pressed={savedOnly}
-          onClick={() => setSavedOnly((v) => !v)}
+          onClick={() => {
+            tick('tap')
+            setSavedOnly((v) => !v)
+          }}
         >
-          ♥ Saved ({state.wishlist.length})
+          <Heart size={15} weight={savedOnly ? 'fill' : 'light'} aria-hidden="true" />
+          <span className="tag__label">Saved ({state.wishlist.length})</span>
         </button>
       </div>
 
@@ -173,9 +190,7 @@ export function ListingPage() {
           title="Nothing matches that"
           action={
             filtersActive ? (
-              <button type="button" className="btn" onClick={clearFilters}>
-                Clear filters
-              </button>
+              <MagneticButton onClick={clearFilters}>Clear filters</MagneticButton>
             ) : undefined
           }
         >
@@ -185,9 +200,10 @@ export function ListingPage() {
         </EmptyState>
       ) : (
         <div className="grid">
-          {visible.map((p) => (
+          {visible.map((p, i) => (
             <ProductCard
               key={p.id}
+              index={i}
               product={p}
               saved={state.wishlist.includes(p.id)}
               onToggleSaved={() => dispatch({ type: 'toggle-wish', id: p.id })}

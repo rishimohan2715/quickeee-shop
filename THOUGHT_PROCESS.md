@@ -20,6 +20,16 @@ rather than hotlinked, so a CDN hiccup cannot break the page.
 
 Type: Big Shoulders Display (headlines), DM Mono (data), Instrument Sans (body).
 
+## Feel
+
+The layout and look stay as designed; a handful of libraries raise the quality underneath it. Everything
+that moves uses one spring (stiffness 320, damping 32, mass 0.8) via `motion`, so the step trail, the
+category tabs and the bag count all feel like the same material. Vaul gives the variant picker and the
+mobile summary real drag physics, Sonner handles toasts and undo, Base UI supplies the accessible
+primitives (tabs, radios, meter, collapsible) without bringing its own styling, and Lenis adds scroll
+inertia. Sound is a few synthesised ticks with a mute button, and nothing plays when reduced motion is
+requested.
+
 ## Key decisions
 
 **Totals have one source of truth.** `computeTotals` in `lib/pricing.ts` is a pure function; the
@@ -39,6 +49,11 @@ payment method go to `localStorage`. On load every line is validated against the
 product, bad variant, nonsense quantity are dropped), so a corrupted or outdated value cannot crash
 the app. Card details are held only in component state and are never persisted.
 
+**Money paths are guarded against double submits.** Going back from the receipt to checkout redirects
+to the receipt instead of offering a second payment, adding something after an order starts a fresh bag,
+and leaving the page while the mock gateway is working cancels the order instead of placing it in the
+background. All three are covered by reducer tests or were checked in the browser.
+
 **Payments are a mock with realistic failure modes.** `mockPay` takes a delay, can decline (`fail@upi`
 or the `4000 0000 0000 0002` card), and the UI handles it: a processing overlay, a ref that blocks a
 second tap before React re-renders the disabled button, and a failure panel with retry that explains
@@ -55,7 +70,7 @@ the same form.
 
 ## Trade-offs and what I'd improve with more time
 
-- **UI tests.** Pricing and payment logic are unit tested (24 tests); the screens are not. I'd add
+- **UI tests.** Pricing and payment logic are unit tested (35 tests, including the bag reducer); the screens are not. I'd add
   Playwright tests for the full purchase path and the coupon-drops-off case.
 - **Accessibility audit.** I built on native controls (radio groups, `<dialog>`, labelled inputs) with
   visible focus, 44px tap targets and live regions. I spot-checked tab order in the header and the

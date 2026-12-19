@@ -1,5 +1,11 @@
-import { useEffect } from 'react'
+import { Heart, ShoppingBagOpen, SpeakerHigh, SpeakerSlash } from '@phosphor-icons/react'
+import { motion } from 'motion/react'
+import { Suspense, useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { SPRING } from '../lib/motion'
+import { scrollToTop } from '../lib/scroll'
+import { dismissRouteToasts } from '../lib/notify'
+import { setSoundEnabled, tick, useSoundEnabled } from '../lib/sound'
 import { useShop } from '../store/ShopContext'
 
 const TICKER =
@@ -35,7 +41,10 @@ function Steps({ pathname }: { pathname: string }) {
           className={i === current ? 'is-current' : i < current ? 'is-done' : undefined}
           aria-current={i === current ? 'step' : undefined}
         >
-          <span className="steps__n">{String(i + 1).padStart(2, '0')}</span> {step.label}
+          {i === current && <motion.span layoutId="step-bg" className="steps__bg" transition={SPRING} />}
+          <span className="steps__label">
+            <span className="steps__n">{String(i + 1).padStart(2, '0')}</span> {step.label}
+          </span>
         </li>
       ))}
     </ol>
@@ -45,9 +54,11 @@ function Steps({ pathname }: { pathname: string }) {
 export function Layout() {
   const { pathname } = useLocation()
   const { totals } = useShop()
+  const sound = useSoundEnabled()
 
   useEffect(() => {
-    window.scrollTo(0, 0)
+    scrollToTop()
+    dismissRouteToasts()
   }, [pathname])
 
   return (
@@ -70,33 +81,54 @@ export function Layout() {
             </NavLink>
             <NavLink to="/coupons">Offers</NavLink>
           </nav>
+          <button
+            type="button"
+            className="icon-btn sound-btn"
+            aria-pressed={sound}
+            aria-label={sound ? 'Mute interface sounds' : 'Turn on interface sounds'}
+            onClick={() => {
+              setSoundEnabled(!sound)
+              if (!sound) setTimeout(() => tick('tap'), 0)
+            }}
+          >
+            {sound ? <SpeakerHigh size={20} weight="bold" /> : <SpeakerSlash size={20} weight="bold" />}
+          </button>
           <Link
             to="/bag"
             className="bag-btn"
             aria-label={`Bag, ${totals.itemCount} ${totals.itemCount === 1 ? 'item' : 'items'}`}
           >
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
-              <path
-                d="M5 8h14l-1.2 12H6.2L5 8zM9 8V6a3 3 0 0 1 6 0v2"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinejoin="round"
-                strokeLinecap="round"
-              />
-            </svg>
-            <span className="bag-btn__count" aria-live="polite">
+            <ShoppingBagOpen size={22} weight="bold" aria-hidden="true" />
+            <motion.span
+              key={totals.itemCount}
+              className="bag-btn__count"
+              aria-live="polite"
+              initial={{ y: -10, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={SPRING}
+            >
               {totals.itemCount}
-            </span>
+            </motion.span>
           </Link>
         </div>
       </header>
       <Steps pathname={pathname} />
       <main id="main" className="main" tabIndex={-1}>
-        <Outlet />
+        <motion.div
+          key={pathname}
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={SPRING}
+        >
+          {/* Header and footer stay put while a lazily loaded page arrives. */}
+          <Suspense fallback={null}>
+            <Outlet />
+          </Suspense>
+        </motion.div>
       </main>
       <footer className="footer">
-        Made with <span className="footer__heart" role="img" aria-label="love">❤</span> by Rishi Mohan
+        Made with <Heart className="footer__heart" size={14} weight="fill" role="img" aria-label="love" /> by Rishi
+        Mohan
       </footer>
     </>
   )

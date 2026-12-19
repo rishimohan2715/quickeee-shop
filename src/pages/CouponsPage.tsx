@@ -1,6 +1,11 @@
 import { useId, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useToast } from '../components/Toasts'
+import { Collapsible } from '@base-ui/react/collapsible'
+import { CaretDown, Copy } from '@phosphor-icons/react'
+import { MagneticButton } from '../components/craft/MagneticButton'
+import { MaskedReveal } from '../components/craft/MaskedReveal'
+import { notify } from '../lib/notify'
+import { tick } from '../lib/sound'
 import { COUPONS, findCoupon } from '../data/coupons'
 import { formatIsoDate } from '../lib/dates'
 import { formatINR } from '../lib/money'
@@ -23,7 +28,6 @@ function lockedReason(coupon: Coupon, check: Exclude<CouponCheck, { ok: true }>)
 
 export function CouponsPage() {
   const { state, dispatch, totals, coupon: applied } = useShop()
-  const toast = useToast()
   const navigate = useNavigate()
   const [now] = useState(() => new Date())
   const inputId = useId()
@@ -31,7 +35,6 @@ export function CouponsPage() {
 
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [openTerms, setOpenTerms] = useState<string | null>(null)
 
   const subtotal = totals.subtotal
   const evaluated = COUPONS.map((c) => ({ coupon: c, check: checkCoupon(c, subtotal, now) }))
@@ -42,7 +45,8 @@ export function CouponsPage() {
   const apply = (c: Coupon, check: CouponCheck) => {
     if (!check.ok) return
     dispatch({ type: 'apply-coupon', code: c.code })
-    toast({ message: `${c.code} applied. You save ${formatINR(check.discount)}`, keepOnNavigate: true })
+    tick('confirm')
+    notify(`${c.code} applied. You save ${formatINR(check.discount)}`)
     navigate('/bag')
   }
 
@@ -67,13 +71,12 @@ export function CouponsPage() {
 
   const copy = async (c: Coupon) => {
     const ok = await copyText(c.code)
-    toast({ message: ok ? `${c.code} copied` : `Copy failed. The code is ${c.code}` })
+    notify(ok ? `${c.code} copied` : `Copy failed. The code is ${c.code}`)
   }
 
   const renderCard = (c: Coupon, check: CouponCheck) => {
     const isApplied = applied?.code === c.code
     const locked = !check.ok
-    const termsId = `terms-${c.code}`
     return (
       <li key={c.code} className={`coupon${locked ? ' coupon--locked' : ''}${isApplied ? ' coupon--applied' : ''}`}>
         <div className="coupon__stub">
@@ -93,40 +96,30 @@ export function CouponsPage() {
           )}
           <div className="coupon__actions">
             {isApplied ? (
-              <button type="button" className="btn btn--ghost" onClick={() => dispatch({ type: 'remove-coupon' })}>
+              <MagneticButton variant="ghost" onClick={() => dispatch({ type: 'remove-coupon' })}>
                 Remove
-              </button>
+              </MagneticButton>
             ) : (
-              <button
-                type="button"
-                className="btn"
-                disabled={locked}
-                onClick={() => apply(c, check)}
-                aria-label={`Apply ${c.code}`}
-              >
+              <MagneticButton disabled={locked} onClick={() => apply(c, check)} aria-label={`Apply ${c.code}`}>
                 Apply
-              </button>
+              </MagneticButton>
             )}
             <button type="button" className="link" onClick={() => copy(c)} aria-label={`Copy code ${c.code}`}>
-              Copy code
+              <Copy size={15} weight="bold" aria-hidden="true" /> Copy code
             </button>
-            <button
-              type="button"
-              className="link"
-              aria-expanded={openTerms === c.code}
-              aria-controls={termsId}
-              onClick={() => setOpenTerms(openTerms === c.code ? null : c.code)}
-            >
-              {openTerms === c.code ? 'Hide terms' : 'Terms'}
-            </button>
+            <Collapsible.Root className="terms">
+              <Collapsible.Trigger className="link terms__trigger">
+                Terms <CaretDown size={12} weight="bold" aria-hidden="true" />
+              </Collapsible.Trigger>
+              <Collapsible.Panel className="terms__panel">
+                <ul className="coupon__terms">
+                  {c.terms.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              </Collapsible.Panel>
+            </Collapsible.Root>
           </div>
-          {openTerms === c.code && (
-            <ul id={termsId} className="coupon__terms">
-              {c.terms.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
-          )}
         </div>
       </li>
     )
@@ -137,7 +130,7 @@ export function CouponsPage() {
       <Link to="/bag" className="back">
         ← Back to bag
       </Link>
-      <h1 className="page-title">Offers</h1>
+      <MaskedReveal className="page-title" lines={['Offers']} />
 
       {applied && totals.couponDiscount > 0 && (
         <p className="savings-banner" role="status">
@@ -170,9 +163,7 @@ export function CouponsPage() {
                 setError(null)
               }}
             />
-            <button type="submit" className="btn">
-              Apply
-            </button>
+            <MagneticButton type="submit">Apply</MagneticButton>
           </div>
           {error && (
             <p id={errorId} className="field-error" role="alert">

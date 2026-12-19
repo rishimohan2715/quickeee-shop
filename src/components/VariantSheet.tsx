@@ -1,7 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { Radio } from '@base-ui/react/radio'
+import { RadioGroup } from '@base-ui/react/radio-group'
+import { Cross2Icon } from '@radix-ui/react-icons'
+import { useState } from 'react'
+import { Drawer } from 'vaul'
 import { discountPercent, formatINR } from '../lib/money'
+import { useMediaQuery } from '../lib/useMediaQuery'
 import type { Product } from '../types'
-import { toneStyle } from '../lib/tone'
+import { MagneticButton } from './craft/MagneticButton'
 import { ProductImage } from './ProductImage'
 
 interface Props {
@@ -10,112 +15,93 @@ interface Props {
   onAdd: (product: Product, variant: string) => void
 }
 
-/** Bottom sheet on phones, centred dialog on desktop. Native <dialog> gives focus trapping and Escape. */
-export function VariantSheet({ product, onClose, onAdd }: Props) {
-  const ref = useRef<HTMLDialogElement>(null)
-  // Set when the parent closes the dialog, so the resulting `close` event is not mistaken for a
-  // shopper dismissing it. Without this a late event could clear a newer selection.
-  const closedByParent = useRef(false)
-  const [choice, setChoice] = useState<string | null>(null)
+function Picker({ product, onAdd }: { product: Product; onAdd: Props['onAdd'] }) {
+  const [choice, setChoice] = useState('')
   const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    const dialog = ref.current
-    if (!dialog) return
-    if (product && !dialog.open) {
-      setChoice(null)
-      setError(null)
-      dialog.showModal()
-    }
-    if (!product && dialog.open) {
-      closedByParent.current = true
-      dialog.close()
-    }
-  }, [product])
-
-  const submit = () => {
-    if (!product) return
-    if (!choice) {
-      setError(`Pick a ${product.variantLabel.toLowerCase()} to continue`)
-      return
-    }
-    onAdd(product, choice)
-  }
-
   return (
-    <dialog
-      ref={ref}
-      className="sheet"
-      aria-labelledby="sheet-title"
-      onClose={() => {
-        if (closedByParent.current) {
-          closedByParent.current = false
+    <form
+      className="drawer__body"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (!choice) {
+          setError(`Pick a ${product.variantLabel.toLowerCase()} first`)
           return
         }
-        onClose()
-      }}
-      onClick={(e) => {
-        if (e.target === ref.current) ref.current?.close()
+        onAdd(product, choice)
       }}
     >
-      {product && (
-        <form
-          method="dialog"
-          className="sheet__body"
-          onSubmit={(e) => {
-            e.preventDefault()
-            submit()
-          }}
-        >
-          <div className="sheet__head">
-            <div className="sheet__thumb" style={toneStyle(product.tone)}>
-              <ProductImage src={product.image} />
-            </div>
-            <div>
-              <p className="brand">{product.brand}</p>
-              <h2 id="sheet-title" className="sheet__title">
-                {product.name}
-              </h2>
-              <p className="price">
-                <strong>{formatINR(product.price)}</strong>
-                <s>{formatINR(product.mrp)}</s>
-                <span className="price__off">{discountPercent(product.price, product.mrp)}% off</span>
-              </p>
-            </div>
-            <button type="button" className="icon-btn" aria-label="Close" onClick={() => ref.current?.close()}>
-              ✕
-            </button>
-          </div>
-
-          <fieldset className="chips" aria-describedby={error ? 'variant-error' : undefined}>
-            <legend>{product.variantLabel}</legend>
-            {product.variants.map((v) => (
-              <label key={v} className="chip">
-                <input
-                  type="radio"
-                  name="variant"
-                  value={v}
-                  checked={choice === v}
-                  onChange={() => {
-                    setChoice(v)
-                    setError(null)
-                  }}
-                />
-                <span>{v}</span>
-              </label>
-            ))}
-          </fieldset>
-          {error && (
-            <p id="variant-error" className="field-error" role="alert">
-              {error}
+      <div className="drawer__head">
+        <div className="drawer__thumb">
+          <ProductImage src={product.image} />
+        </div>
+        <div>
+          <p className="brand">{product.brand}</p>
+          <Drawer.Title className="drawer__title">{product.name}</Drawer.Title>
+          <Drawer.Description asChild>
+            <p className="price">
+              <strong className="num">{formatINR(product.price)}</strong>
+              <s className="num">{formatINR(product.mrp)}</s>
+              <span className="price__off">{discountPercent(product.price, product.mrp)}% off</span>
             </p>
-          )}
+          </Drawer.Description>
+        </div>
+        <Drawer.Close className="icon-btn" aria-label="Close">
+          <Cross2Icon width={15} height={15} />
+        </Drawer.Close>
+      </div>
 
-          <button type="submit" className="btn btn--block btn--lg">
-            Add to bag · {formatINR(product.price)}
-          </button>
-        </form>
+      <RadioGroup
+        className="options"
+        value={choice}
+        onValueChange={(v) => {
+          setChoice(String(v))
+          setError(null)
+        }}
+        aria-label={product.variantLabel}
+        aria-describedby={error ? 'variant-error' : undefined}
+      >
+        <span className="label">{product.variantLabel}</span>
+        <div className="options__row">
+          {product.variants.map((v) => (
+            <Radio.Root key={v} value={v} className="option">
+              {v}
+            </Radio.Root>
+          ))}
+        </div>
+      </RadioGroup>
+      {error && (
+        <p id="variant-error" className="field-error" role="alert">
+          {error}
+        </p>
       )}
-    </dialog>
+
+      <MagneticButton type="submit" size="lg" block>
+        Add to bag · <span className="num">{formatINR(product.price)}</span>
+      </MagneticButton>
+    </form>
+  )
+}
+
+/** Vaul drawer: slides up from the bottom on phones, in from the right on desktop. */
+export function VariantSheet({ product, onClose, onAdd }: Props) {
+  const wide = useMediaQuery('(min-width: 900px)')
+  // Keep the last product mounted while the drawer animates out.
+  const [lastProduct, setLastProduct] = useState<Product | null>(product)
+  if (product && product !== lastProduct) setLastProduct(product)
+  const shown = product ?? lastProduct
+
+  return (
+    <Drawer.Root
+      open={product !== null}
+      onOpenChange={(open) => !open && onClose()}
+      direction={wide ? 'right' : 'bottom'}
+    >
+      <Drawer.Portal>
+        <Drawer.Overlay className="drawer__overlay" />
+        <Drawer.Content className="drawer" data-lenis-prevent aria-describedby={undefined}>
+          {shown && <Picker key={shown.id} product={shown} onAdd={onAdd} />}
+        </Drawer.Content>
+      </Drawer.Portal>
+    </Drawer.Root>
   )
 }
