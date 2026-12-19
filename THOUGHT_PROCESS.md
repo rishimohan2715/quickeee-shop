@@ -70,13 +70,12 @@ the same form.
 
 ## Trade-offs and what I'd improve with more time
 
-- **UI tests.** Pricing and payment logic are unit tested (35 tests, including the bag reducer); the screens are not. I'd add
-  Playwright tests for the full purchase path and the coupon-drops-off case.
-- **Accessibility audit.** I built on native controls (radio groups, `<dialog>`, labelled inputs) with
-  visible focus, 44px tap targets and live regions. I spot-checked tab order in the header and the
-  variant dialog (focus stays inside, Escape closes it and returns focus to the button), but I have
-  not done a full keyboard walkthrough, a screen reader pass or an automated axe sweep. That is the
-  first thing I would do next.
+- **Test depth.** There are 35 unit tests (pricing, coupons, payment validation, the bag reducer) and 6
+  Playwright tests: the full purchase path (coupon errors, a declined UPI payment, retry, receipt,
+  refresh, and no second payment after the receipt), a coupon dropping off when the bag shrinks, a
+  keyboard-only drawer check, and axe scans of every screen. The axe scans report no WCAG A/AA
+  violations. They run at desktop width with reduced motion, so phone layouts and the animated states
+  are not scanned, and axe does not replace a screen reader pass, which I have not done.
 - **Search is a substring match** over name, brand and category. Fine for 14 products; a real
   catalogue needs ranking and server-side search.
 - **Addresses are not persisted** and the wishlist has no page of its own, only a filter.

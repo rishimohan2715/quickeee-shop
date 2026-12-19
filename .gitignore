@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 
 .claude/
+
+test-results/
+playwright-report/

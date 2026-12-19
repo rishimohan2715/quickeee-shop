@@ -24,7 +24,8 @@ no backend, and no payment, address or card detail ever leaves the browser.
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # unit tests for pricing, coupons and payment validation
+npm test         # unit tests: pricing, coupons, payment validation, bag reducer
+npm run test:e2e # Playwright: full purchase path, keyboard use, axe scans (first run: npx playwright install chromium)
 npm run build    # type-check + production build into dist/
 npm run lint
 ```
