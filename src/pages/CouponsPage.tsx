@@ -25,7 +25,7 @@ export function CouponsPage() {
   const { state, dispatch, totals, coupon: applied } = useShop()
   const toast = useToast()
   const navigate = useNavigate()
-  const now = new Date()
+  const [now] = useState(() => new Date())
   const inputId = useId()
   const errorId = useId()
 
@@ -161,7 +161,7 @@ export function CouponsPage() {
               autoCapitalize="characters"
               autoComplete="off"
               spellCheck={false}
-              placeholder="ENTER COUPON CODE"
+              placeholder="COUPON CODE"
               value={code}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? errorId : undefined}

@@ -3,6 +3,8 @@ import { useLocation } from 'react-router-dom'
 
 interface Toast {
   id: number
+  /** Route the toast was raised on; it is hidden once the shopper navigates elsewhere. */
+  path: string
   message: string
   actionLabel?: string
   onAction?: () => void
@@ -10,7 +12,7 @@ interface Toast {
   keepOnNavigate?: boolean
 }
 
-type PushToast = (toast: Omit<Toast, 'id'>) => void
+type PushToast = (toast: Omit<Toast, 'id' | 'path'>) => void
 
 const ToastContext = createContext<PushToast>(() => {})
 
@@ -20,10 +22,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([])
   const nextId = useRef(1)
   const { pathname } = useLocation()
-
-  // Toasts like "View bag" make no sense on the next page, so drop them on navigation.
+  const pathRef = useRef(pathname)
   useEffect(() => {
-    setToasts((all) => all.filter((t) => t.keepOnNavigate))
+    pathRef.current = pathname
   }, [pathname])
 
   const dismiss = useCallback((id: number) => {
@@ -33,7 +34,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const push = useCallback<PushToast>(
     (toast) => {
       const id = nextId.current++
-      setToasts((all) => [...all.slice(-2), { ...toast, id }])
+      setToasts((all) => [...all.slice(-2), { ...toast, id, path: pathRef.current }])
       setTimeout(() => dismiss(id), LIFETIME_MS)
     },
     [dismiss],
@@ -45,7 +46,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={value}>
       {children}
       <div className="toasts" role="status" aria-live="polite" aria-atomic="false">
-        {toasts.map((t) => (
+        {toasts
+          // Toasts like "View bag" make no sense on the next page, so hide them after navigation.
+          .filter((t) => t.keepOnNavigate || t.path === pathname)
+          .map((t) => (
           <div className="toast" key={t.id}>
             <span>{t.message}</span>
             {t.actionLabel && t.onAction && (

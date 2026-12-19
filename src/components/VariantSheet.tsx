@@ -12,6 +12,9 @@ interface Props {
 /** Bottom sheet on phones, centred dialog on desktop. Native <dialog> gives focus trapping and Escape. */
 export function VariantSheet({ product, onClose, onAdd }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
+  // Set when the parent closes the dialog, so the resulting `close` event is not mistaken for a
+  // shopper dismissing it. Without this a late event could clear a newer selection.
+  const closedByParent = useRef(false)
   const [choice, setChoice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -23,7 +26,10 @@ export function VariantSheet({ product, onClose, onAdd }: Props) {
       setError(null)
       dialog.showModal()
     }
-    if (!product && dialog.open) dialog.close()
+    if (!product && dialog.open) {
+      closedByParent.current = true
+      dialog.close()
+    }
   }, [product])
 
   const submit = () => {
@@ -40,7 +46,13 @@ export function VariantSheet({ product, onClose, onAdd }: Props) {
       ref={ref}
       className="sheet"
       aria-labelledby="sheet-title"
-      onClose={onClose}
+      onClose={() => {
+        if (closedByParent.current) {
+          closedByParent.current = false
+          return
+        }
+        onClose()
+      }}
       onClick={(e) => {
         if (e.target === ref.current) ref.current?.close()
       }}

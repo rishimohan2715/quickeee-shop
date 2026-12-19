@@ -291,7 +291,7 @@ s {
   text-transform: uppercase;
   text-decoration: none;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.12s, box-shadow 0.12s, background 0.12s;
+  transition: transform 0.12s, box-shadow 0.12s;
 }
 .btn:hover:not(:disabled):not([aria-disabled='true']) {
   background: var(--orange);
@@ -440,8 +440,11 @@ input[aria-invalid='true'] {
 
 .toolbar {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 12px;
+}
+.toolbar__search {
+  grid-column: 1 / -1;
 }
 .chiprow {
   display: flex;
@@ -1062,6 +1065,9 @@ input[aria-invalid='true'] {
   .toolbar {
     grid-template-columns: 2fr 1fr 1fr;
   }
+  .toolbar__search {
+    grid-column: auto;
+  }
   .grid {
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 20px;
@@ -1656,4 +1662,15 @@ input[aria-invalid='true'] {
 .slots > legend + *,
 .methods > legend + * {
   clear: both;
+}
+
+@media (max-width: 599px) {
+  .steps {
+    gap: 2px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  .steps li {
+    padding: 6px 7px;
+  }
 }

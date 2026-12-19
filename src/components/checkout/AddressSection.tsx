@@ -1,47 +1,5 @@
 import { useId, useState, type FormEvent } from 'react'
-
-export interface Address {
-  id: string
-  label: string
-  name: string
-  phone: string
-  line: string
-  pincode: string
-}
-
-export const SEED_ADDRESSES: Address[] = [
-  {
-    id: 'home',
-    label: 'Home',
-    name: 'Rishi Mohan',
-    phone: '9876543210',
-    line: '42, 4th Cross, Indiranagar, Bengaluru',
-    pincode: '560038',
-  },
-  {
-    id: 'work',
-    label: 'Work',
-    name: 'Rishi Mohan',
-    phone: '9876543210',
-    line: 'Block C, Outer Ring Road, Marathahalli, Bengaluru',
-    pincode: '560037',
-  },
-]
-
-export function formatAddress(a: Address): string {
-  return `${a.name}, ${a.line} ${a.pincode}. Phone ${a.phone}`
-}
-
-type FormErrors = Partial<Record<'name' | 'phone' | 'line' | 'pincode', string>>
-
-function validateAddress(v: Omit<Address, 'id' | 'label'>): FormErrors {
-  const errors: FormErrors = {}
-  if (v.name.trim().length < 2) errors.name = 'Enter the recipient name'
-  if (!/^[6-9]\d{9}$/.test(v.phone)) errors.phone = 'Enter a 10-digit mobile number'
-  if (v.line.trim().length < 8) errors.line = 'Add house number, street and area'
-  if (!/^[1-9]\d{5}$/.test(v.pincode)) errors.pincode = 'Pincode is 6 digits'
-  return errors
-}
+import { validateAddress, type Address, type AddressFormErrors } from '../../data/addresses'
 
 interface Props {
   addresses: Address[]
@@ -55,7 +13,7 @@ export function AddressSection({ addresses, selectedId, onSelect, onAdd }: Props
   const selected = addresses.find((a) => a.id === selectedId) ?? addresses[0]
   const [mode, setMode] = useState<'view' | 'choose' | 'add'>('view')
   const [form, setForm] = useState({ name: '', phone: '', line: '', pincode: '' })
-  const [errors, setErrors] = useState<FormErrors>({})
+  const [errors, setErrors] = useState<AddressFormErrors>({})
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
